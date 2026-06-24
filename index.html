@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ImmoScope - Opportunites residentielles Nouvelle-Aquitaine</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fff5f8; --ink: #29131d; --muted: #7b6170; --panel: #fff; --line: #f0d6e1; --soft: #fff0f6;
+        --brand: #b0185b; --brand-2: #e63f86; --accent: #ffb15d; --danger: #c6485d; --ok: #2f9d6f;
+        --shadow: 0 18px 45px rgba(77, 18, 45, 0.12);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin:0; min-height:100vh; color:var(--ink);
+        background: radial-gradient(circle at 88% 8%, rgba(230,63,134,0.20), transparent 28rem), radial-gradient(circle at 8% 16%, rgba(255,177,93,0.18), transparent 24rem), linear-gradient(180deg, #fff7fb 0%, var(--bg) 28rem, #fffafd 100%); }
+      button, input, select, textarea { font: inherit; }
+      button { border: 0; cursor: pointer; }
+      .shell { width: min(1480px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 36px; }
+      .topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:22px; }
+      .brand { display:flex; align-items:center; gap:12px; }
+      .mark { display:grid; width:42px; height:42px; place-items:center; border-radius:8px; background:var(--brand); color:#fff; font-weight:800; }
+      .brand h1 { margin:0; font-size:clamp(1.35rem,2vw,2rem); }
+      .brand p { margin:2px 0 0; color:var(--muted); font-size:0.95rem; }
+      .status-pill { display:inline-flex; align-items:center; gap:8px; padding:9px 12px; border:1px solid rgba(176,24,91,0.18); border-radius:999px; background:rgba(255,255,255,0.76); color:var(--brand); font-weight:700; white-space:nowrap; }
+      .top-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+      .status-dot { width:9px; height:9px; border-radius:999px; background:#e63f86; box-shadow:0 0 0 5px rgba(230,63,134,0.16); }
+      .status-dot.live { background:var(--ok); box-shadow:0 0 0 5px rgba(47,157,111,0.16); }
+      .status-dot.off { background:var(--accent); box-shadow:0 0 0 5px rgba(255,177,93,0.16); }
+      .hero { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(320px,0.9fr); gap:22px; align-items:stretch; margin-bottom:22px; }
+      .hero-main { background:linear-gradient(135deg,#b0185b,#e63f86 70%,#ffb15d); color:#fff; border-radius:14px; padding:30px; min-height:220px; box-shadow:var(--shadow); }
+      .hero-main h2 { margin:0 0 10px; font-size:clamp(1.4rem,2.4vw,2rem); }
+      .hero-main p { margin:0 0 18px; line-height:1.5; opacity:0.95; }
+      .hero-actions { display:flex; gap:10px; flex-wrap:wrap; }
+      .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); }
+      .panel-pad { padding:18px; }
+      .panel h3 { margin:0 0 10px; }
+      .panel p { margin:0 0 12px; color:var(--muted); font-size:0.92rem; line-height:1.45; }
+      .client-card { display:flex; flex-direction:column; }
+      .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+      .field { display:flex; flex-direction:column; gap:5px; }
+      .field.span-2 { grid-column:1 / -1; }
+      .field label { font-size:0.8rem; font-weight:700; color:var(--muted); }
+      .field input, .field select, .field textarea { padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+      .field textarea { min-height:70px; resize:vertical; }
+      .btn { padding:10px 16px; border-radius:8px; background:var(--brand); color:#fff; font-weight:700; }
+      .btn.light { background:var(--soft); color:var(--brand); border:1px solid var(--line); }
+      .btn.secondary { background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.4); }
+      .btn.warning { background:var(--accent); color:#5a2c00; }
+      .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; background:#fff; padding:6px; border-radius:12px; border:1px solid var(--line); box-shadow:var(--shadow); }
+      .tab { padding:9px 14px; border-radius:8px; background:transparent; color:var(--muted); font-weight:700; }
+      .tab.active { background:var(--brand); color:#fff; }
+      .view { display:none; } .view.active { display:block; }
+      .dashboard { display:grid; grid-template-columns:minmax(260px,0.32fr) minmax(0,0.68fr); gap:18px; }
+      .sidebar { display:grid; gap:14px; align-content:start; }
+      .notice { font-size:0.82rem; color:var(--muted); background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:10px 12px; line-height:1.45; }
+      .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+      .kpi { padding:14px; display:flex; flex-direction:column; gap:4px; }
+      .kpi span { font-size:0.78rem; color:var(--muted); font-weight:700; }
+      .kpi strong { font-size:1.35rem; }
+      .section-title { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+      .section-title h3 { margin:0; } .section-title p { margin:2px 0 0; color:var(--muted); font-size:0.88rem; }
+      .small { color:var(--muted); font-size:0.85rem; }
+      .opportunity-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+      .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:8px; }
+      .score-row { display:flex; justify-content:space-between; align-items:center; }
+      .asset-tag { font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--brand); background:var(--soft); padding:4px 8px; border-radius:999px; }
+      .score { width:52px; height:52px; border-radius:999px; display:grid; place-items:center; color:#fff; font-weight:900; background:conic-gradient(var(--brand) calc(var(--score)*1%), #f0d6e1 0); }
+      .score span { width:40px; height:40px; border-radius:999px; background:#fff; color:var(--brand); display:grid; place-items:center; font-size:0.9rem; }
+      .card h4 { margin:4px 0 0; font-size:1rem; }
+      .address { color:var(--muted); font-size:0.82rem; }
+      .metric-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+      .metric { background:var(--soft); border-radius:8px; padding:7px 9px; }
+      .metric span { display:block; font-size:0.72rem; color:var(--muted); font-weight:700; }
+      .metric strong { font-size:0.95rem; }
+      .reasons { display:flex; flex-wrap:wrap; gap:5px; }
+      .reason { font-size:0.72rem; background:#fff0f6; border:1px solid var(--line); color:var(--brand); padding:3px 7px; border-radius:999px; font-weight:700; }
+      .reason.warn { background:#faeeee; color:var(--danger); }
+      .bar { height:7px; border-radius:999px; background:#f0d6e1; overflow:hidden; }
+      .bar span { display:block; height:100%; width:calc(var(--value)*1%); background:linear-gradient(90deg,var(--brand),var(--brand-2)); }
+      .card-actions { display:flex; gap:8px; margin-top:4px; }
+      .card-actions button { flex:1; padding:8px; border-radius:8px; font-weight:700; font-size:0.82rem; }
+      .card-actions .primary { background:var(--brand); color:#fff; }
+      .card-actions button:not(.primary) { background:var(--soft); color:var(--brand); border:1px solid var(--line); }
+      .table-wrap { overflow-x:auto; }
+      table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+      th, td { text-align:left; padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+      th { font-size:0.76rem; text-transform:uppercase; color:var(--muted); }
+      .rank { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:999px; background:var(--soft); color:var(--brand); font-weight:900; font-size:0.8rem; }
+      .empty { padding:24px; text-align:center; color:var(--muted); }
+      .tax-layout { display:grid; grid-template-columns:minmax(280px,0.34fr) minmax(0,0.66fr); gap:18px; }
+      .tax-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+      .tax-card { padding:16px; display:flex; flex-direction:column; gap:8px; }
+      .tax-card.recommended { border-color:var(--brand); box-shadow:0 0 0 2px rgba(176,24,91,0.18), var(--shadow); }
+      .tax-score { font-size:0.78rem; font-weight:900; color:var(--brand); }
+      .tax-card h3 { margin:0; font-size:1rem; } .tax-card p { margin:0; }
+      .tax-list { margin:0; padding-left:16px; color:var(--muted); font-size:0.84rem; line-height:1.5; }
+      .market-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+      .market-card { padding:14px; display:flex; flex-direction:column; gap:5px; }
+      .market-card span { font-size:0.76rem; color:var(--muted); font-weight:700; }
+      .market-card strong { font-size:1.2rem; }
+      .market-card em { font-style:normal; font-size:0.78rem; color:var(--ok); font-weight:700; }
+      .pill { border-radius:999px; background:var(--soft); color:var(--brand); padding:4px 9px; font-size:0.76rem; font-weight:800; white-space:nowrap; }
+      .pill.up { background:#eafaf2; color:var(--ok); } .pill.down { background:#faeeee; color:var(--danger); }
+      .source-list { display:grid; gap:8px; }
+      .commune-row { display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid var(--line); border-radius:8px; background:#fff; padding:10px 12px; }
+      .commune-row strong { display:block; font-size:0.92rem; } .commune-row span { color:var(--muted); font-size:0.78rem; }
+      .badge { border-radius:999px; padding:4px 9px; font-size:0.74rem; font-weight:800; }
+      .badge.live { background:#eafaf2; color:var(--ok); } .badge.fallback { background:#fff5e9; color:#a86a16; } .badge.error { background:#faeeee; color:var(--danger); }
+      .map-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(280px,0.65fr); gap:14px; }
+      .map-board { position:relative; min-height:520px; border-radius:8px; overflow:hidden; background:linear-gradient(rgba(176,24,91,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(176,24,91,0.06) 1px,transparent 1px),radial-gradient(circle at 40% 45%,rgba(230,63,134,0.16),transparent 22rem),#fff; background-size:42px 42px,42px 42px,auto,auto; border:1px solid var(--line); }
+      .map-point { position:absolute; left:calc(var(--x)*1%); top:calc(var(--y)*1%); width:calc(26px + var(--score)*0.36px); height:calc(26px + var(--score)*0.36px); transform:translate(-50%,-50%); border-radius:999px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,var(--brand-2),var(--accent)); box-shadow:0 12px 28px rgba(176,24,91,0.24); font-weight:900; font-size:0.78rem; }
+      .map-point small { position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%); width:max-content; max-width:150px; padding:5px 7px; border-radius:8px; color:var(--ink); background:rgba(255,255,255,0.92); border:1px solid var(--line); font-size:0.72rem; font-weight:800; }
+      .map-point.low { background:linear-gradient(135deg,#aeb7b2,#7b8b83); }
+      .map-legend { display:grid; gap:10px; align-content:start; }
+      .map-stat { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+      .map-stat span { color:var(--muted); font-size:0.82rem; }
+      .drawer { position:fixed; inset:0 0 0 auto; z-index:20; width:min(460px,100%); transform:translateX(105%); transition:transform 180ms ease; border-left:1px solid var(--line); background:rgba(255,255,255,0.98); box-shadow:-20px 0 50px rgba(77,18,45,0.18); padding:18px; overflow-y:auto; }
+      .drawer.open { transform:translateX(0); }
+      .drawer-head { display:flex; justify-content:space-between; gap:12px; align-items:start; margin-bottom:14px; }
+      .close { width:36px; height:36px; border-radius:8px; background:var(--soft); color:var(--brand); font-weight:900; }
+      .scenario-card { padding:15px; background:#fff; }
+      .scenario-card strong { display:block; margin-bottom:6px; }
+      .scenario-card p { margin:0; color:var(--muted); line-height:1.45; }
+      .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--brand); border-radius:50%; animation:sp 0.8s linear infinite; vertical-align:middle; }
+      @keyframes sp { to { transform:rotate(360deg); } }
+      @media (max-width:1120px){ .hero,.dashboard,.tax-layout{grid-template-columns:1fr;} .opportunity-grid,.tax-results,.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+      @media (max-width:760px){ .shell{width:min(100% - 20px,1480px);padding-top:12px;} .topbar,.section-title{align-items:start;flex-direction:column;} .hero-main{padding:22px;} .form-grid,.kpis,.map-layout,.opportunity-grid,.tax-results,.market-grid{grid-template-columns:1fr;} .field.span-2{grid-column:auto;} }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark">IS</div>
+          <div><h1>ImmoScope</h1><p>Radar d'opportunites residentielles - donnees DVF en direct.</p></div>
+        </div>
+        <div class="top-actions">
+          <button class="btn light" type="button" id="exportCsv">Exporter CSV</button>
+          <div class="status-pill"><span class="status-dot" id="statusDot"></span><span id="statusText">Initialisation</span></div>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-main">
+          <h2>Repérer les biens résidentiels qui décotent vraiment.</h2>
+          <p>Renseigne le mandat, compare les biens scorés et mesure l'écart au prix de marché réel issu des ventes DVF (DGFiP). Géocodage, prix médian au m² par commune et module fiscal 2026 — données publiques en direct.</p>
+          <div class="hero-actions">
+            <button class="btn warning" type="button" data-scroll="#app">Lancer l'analyse</button>
+            <button class="btn secondary" type="button" data-scroll="#fiscalite">Voir fiscalité</button>
+          </div>
+        </div>
+        <aside class="panel panel-pad client-card">
+          <h3>Recherche client</h3>
+          <p>Le scoring et les données DVF se recalculent à chaque changement de secteur.</p>
+          <form id="clientForm" class="form-grid">
+            <div class="field span-2"><label for="clientName">Client</label><input id="clientName" value="Investisseur privé - Bordeaux" autocomplete="off"></div>
+            <div class="field"><label for="sector">Secteur cible (commune)</label><input id="sector" value="Bordeaux" autocomplete="off"></div>
+            <div class="field"><label for="propType">Type de bien</label>
+              <select id="propType"><option value="all">Appartement + Maison</option><option value="Appartement">Appartement</option><option value="Maison">Maison</option></select>
+            </div>
+            <div class="field"><label for="budget">Budget max</label><input id="budget" type="number" min="50000" step="25000" value="450000"></div>
+            <div class="field"><label for="yieldTarget">Rendement cible %</label><input id="yieldTarget" type="number" min="1" max="15" step="0.1" value="5.5"></div>
+            <div class="field"><label for="strategy">Stratégie</label>
+              <select id="strategy"><option value="Rendement">Rendement</option><option value="Valorisation">Valorisation</option><option value="Patrimonial">Patrimonial</option></select>
+            </div>
+            <div class="field"><label for="risk">Tolérance risque</label>
+              <select id="risk"><option value="2">Prudente</option><option value="3" selected>Équilibrée</option><option value="4">Dynamique</option><option value="5">Opportuniste</option></select>
+            </div>
+          </form>
+        </aside>
+      </section>
+
+      <main id="app">
+        <nav class="tabs">
+          <button class="tab active" type="button" data-tab="analyse">Analyse</button>
+          <button class="tab" type="button" data-tab="comparatif">Comparatif</button>
+          <button class="tab" type="button" data-tab="foncier">Marché DVF</button>
+          <button class="tab" type="button" data-tab="carte">Carte</button>
+          <button class="tab" type="button" data-tab="fiscalite" id="fiscalite">Fiscalité 2026</button>
+          <button class="tab" type="button" data-tab="ajout">Ajouter un bien</button>
+        </nav>
+
+        <section class="view active" data-view="analyse">
+          <div class="dashboard">
+            <aside class="sidebar">
+              <div class="panel panel-pad">
+                <h3>Filtres rapides</h3>
+                <div class="form-grid">
+                  <div class="field span-2"><label for="searchText">Mot-clé</label><input id="searchText" placeholder="ex: travaux, balcon, gare"></div>
+                  <div class="field"><label for="maxVacancy">Vacance max</label>
+                    <select id="maxVacancy"><option value="100">Tous</option><option value="10">10%</option><option value="20">20%</option><option value="35">35%</option></select>
+                  </div>
+                  <div class="field"><label for="minScore">Score min</label>
+                    <select id="minScore"><option value="0">Tous</option><option value="60">60+</option><option value="70">70+</option><option value="80">80+</option></select>
+                  </div>
+                  <div class="field span-2"><button class="btn light" type="button" id="resetFilters">Réinitialiser</button></div>
+                </div>
+              </div>
+              <div class="panel panel-pad">
+                <h3>Lecture du score</h3>
+                <p>Le score croise l'adéquation au mandat (budget, secteur, rendement, stratégie, risque) et la qualité du bien (vacance, valorisation, travaux), avec un bonus si le prix au m² décote face au marché DVF réel.</p>
+              </div>
+              <div class="panel panel-pad">
+                <h3>Décote / surcote marché</h3>
+                <p id="livePreview">Renseigne une commune pour interroger les ventes DVF.</p>
+              </div>
+            </aside>
+            <section>
+              <div class="kpis" id="kpis"></div>
+              <div class="section-title">
+                <div><h3>Meilleures opportunités</h3><p id="resultCaption">Classement automatique selon le mandat.</p></div>
+                <span class="small" id="countLabel"></span>
+              </div>
+              <div class="opportunity-grid" id="cards"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" data-view="comparatif">
+          <div class="panel panel-pad">
+            <div class="section-title">
+              <div><h3>Comparatif détaillé</h3><p>Vue tableau pour arbitrer et expliquer le choix au client.</p></div>
+              <button class="btn light" type="button" id="copySummary">Générer synthèse</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Rang</th><th>Bien</th><th>Type</th><th>Prix / m²</th><th>Écart DVF</th><th>Rdt brut</th><th>Net-net est.</th><th>Risque</th><th>Score</th></tr></thead>
+              <tbody id="compareRows"></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <section class="view" data-view="foncier">
+          <div class="panel panel-pad">
+            <div class="section-title">
+              <div><h3>Marché DVF en direct</h3><p id="foncierCaption">Statistiques de ventes réelles pour le secteur cible.</p></div>
+              <span class="badge" id="dvfBadge">—</span>
+            </div>
+            <div class="market-grid" id="marketCards"></div>
+            <div style="height:16px"></div>
+            <div class="section-title"><div><h3>Détail appartement / maison</h3><p>Médiane, fourchette p25-p75 et nombre de ventes sur la période.</p></div></div>
+            <div class="source-list" id="dvfDetail"></div>
+            <div style="height:14px"></div>
+            <div class="notice" id="dvfSource">Source DVF (DGFiP via Etalab), Licence Ouverte 2.0. Données semestrielles, hors Alsace-Moselle et Mayotte. La médiane est un repère, pas une expertise.</div>
+          </div>
+        </section>
+
+        <section class="view" data-view="carte">
+          <div class="panel panel-pad">
+            <div class="section-title"><div><h3>Carte marché</h3><p>Plus le cercle est grand, plus le score client est fort.</p></div>
+              <button class="btn light" type="button" id="focusTopAsset">Détail du meilleur bien</button></div>
+            <div class="map-layout"><div class="map-board" id="mapCanvas"></div><aside class="map-legend" id="mapStats"></aside></div>
+          </div>
+        </section>
+
+        <section class="view" data-view="fiscalite">
+          <div class="tax-layout">
+            <aside class="panel panel-pad">
+              <h3>Profil fiscal</h3>
+              <p>Contexte pour prioriser les pistes 2026 (résidentiel).</p>
+              <div class="form-grid">
+                <div class="field span-2"><label for="taxAsset">Bien visé</label><select id="taxAsset"><option value="best">Meilleur score</option></select></div>
+                <div class="field"><label for="taxProfile">Acheteur</label>
+                  <select id="taxProfile"><option value="particulier">Particulier</option><option value="societe">Société</option><option value="famille">Famille / transmission</option></select></div>
+                <div class="field"><label for="taxRental">Mode locatif</label>
+                  <select id="taxRental"><option value="nue">Location nue</option><option value="meublee">Location meublée</option></select></div>
+                <div class="field"><label for="taxWorks">Travaux</label>
+                  <select id="taxWorks"><option value="faibles">Faibles</option><option value="moyens">Moyens</option><option value="lourds">Lourds</option></select></div>
+                <div class="field"><label for="taxTmi">TMI estimée</label>
+                  <select id="taxTmi"><option value="11">11%</option><option value="30" selected>30%</option><option value="41">41%</option><option value="45">45%</option></select></div>
+                <div class="field"><label for="taxHold">Horizon</label>
+                  <select id="taxHold"><option value="court">0-5 ans</option><option value="moyen" selected>5-10 ans</option><option value="long">10 ans et +</option></select></div>
+              </div>
+              <div class="notice">Cadre 2026 : réforme LMNP (réintégration des amortissements dans la plus-value depuis 02/2025), déficit foncier, SCI IR/IS, abattements plus-value des particuliers. Indicatif, à valider avec un conseil.</div>
+            </aside>
+            <section>
+              <div class="section-title"><div><h3>Pistes fiscales à étudier</h3><p id="taxCaption">Recommandations dynamiques.</p></div></div>
+              <div class="tax-results" id="taxResults"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" data-view="ajout">
+          <div class="panel panel-pad">
+            <div class="section-title"><div><h3>Ajouter un bien</h3><p>Saisis un bien repéré. Il rejoint le scoring de la session.</p></div></div>
+            <form id="assetForm" class="form-grid">
+              <div class="field"><label for="newName">Nom / adresse</label><input id="newName" required placeholder="Ex: T3 rénové Chartrons"></div>
+              <div class="field"><label for="newSector">Commune</label><input id="newSector" required placeholder="Bordeaux"></div>
+              <div class="field"><label for="newClass">Type</label><select id="newClass"><option>Appartement</option><option>Maison</option></select></div>
+              <div class="field"><label for="newPrice">Prix</label><input id="newPrice" type="number" min="30000" step="5000" value="320000"></div>
+              <div class="field"><label for="newSurface">Surface m²</label><input id="newSurface" type="number" min="9" step="1" value="65"></div>
+              <div class="field"><label for="newYield">Rendement %</label><input id="newYield" type="number" min="0" max="15" step="0.1" value="5.4"></div>
+              <div class="field"><label for="newVacancy">Vacance %</label><input id="newVacancy" type="number" min="0" max="100" step="1" value="6"></div>
+              <div class="field"><label for="newRisk">Risque 1-5</label><input id="newRisk" type="number" min="1" max="5" step="1" value="3"></div>
+              <div class="field span-2"><label for="newNotes">Notes</label><textarea id="newNotes" placeholder="État, travaux, étage, transport, potentiel..."></textarea></div>
+              <div class="field span-2"><button class="btn" type="submit">Ajouter et recalculer</button></div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <aside class="drawer" id="drawer"><div class="drawer-head"><div><h3 id="drawerTitle">Détail</h3><p id="drawerSubtitle"></p></div><button class="close" type="button" id="closeDrawer">X</button></div><div id="drawerBody"></div></aside>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+
+      // ---- Biens de démonstration (résidentiel). En prod, ils viendraient d'une base / d'un flux d'annonces. ----
+      const assets = [
+        { id:1, name:"T3 rénové - Chartrons", sector:"Bordeaux", type:"Appartement", price:330000, surface:68, yield:5.2, vacancy:4, growth:7, liquidity:8, risk:2, works:6, lat:44.8562, lon:-0.5687, strategy:"Patrimonial", notes:"Emplacement prime, copropriété saine, bien loué." },
+        { id:2, name:"Immeuble de rapport 4 lots - Bègles", sector:"Bègles", type:"Appartement", price:560000, surface:240, yield:6.8, vacancy:10, growth:7, liquidity:6, risk:3, works:18, lat:44.8086, lon:-0.5478, strategy:"Rendement", notes:"Division existante, optimisation des loyers possible." },
+        { id:3, name:"Maison à diviser - Talence", sector:"Talence", type:"Maison", price:480000, surface:160, yield:5.6, vacancy:8, growth:8, liquidity:7, risk:3, works:22, lat:44.8083, lon:-0.5898, strategy:"Valorisation", notes:"Proche campus, potentiel colocation étudiante." },
+        { id:4, name:"T2 investisseur - Pessac", sector:"Pessac", type:"Appartement", price:210000, surface:46, yield:5.9, vacancy:6, growth:6, liquidity:7, risk:2, works:5, lat:44.8056, lon:-0.6322, strategy:"Rendement", notes:"Proche tram, locataire en place." },
+        { id:5, name:"Immeuble à restructurer - La Rochelle", sector:"La Rochelle", type:"Appartement", price:540000, surface:230, yield:4.8, vacancy:22, growth:9, liquidity:7, risk:4, works:35, lat:46.1603, lon:-1.1511, strategy:"Valorisation", notes:"Création de valeur par travaux et remise au marché." },
+        { id:6, name:"Petit immeuble - Poitiers", sector:"Poitiers", type:"Appartement", price:280000, surface:190, yield:7.8, vacancy:10, growth:6, liquidity:6, risk:3, works:16, lat:46.5802, lon:0.3404, strategy:"Rendement", notes:"Ville étudiante, rendement élevé, gestion à structurer." },
+        { id:7, name:"Maison familiale - Mérignac", sector:"Mérignac", type:"Maison", price:420000, surface:120, yield:4.6, vacancy:5, growth:6, liquidity:8, risk:2, works:8, lat:44.8422, lon:-0.6457, strategy:"Patrimonial", notes:"Quartier recherché, revente facile." },
+        { id:8, name:"T4 avec balcon - Bordeaux Bassins", sector:"Bordeaux", type:"Appartement", price:445000, surface:88, yield:4.9, vacancy:5, growth:8, liquidity:8, risk:2, works:4, lat:44.8631, lon:-0.5560, strategy:"Valorisation", notes:"Quartier neuf en valorisation, demande forte." }
+      ];
+
+      // ---- État cache marché DVF par commune (évite de rappeler l'API à chaque frappe) ----
+      const marketCache = {};   // key = normalize(commune) -> { repereM2, appartement, maison, ... , status }
+      let apiMode = "init";     // live | fallback | error
+      let lastError = "";       // dernier message d'erreur API (pour diagnostic)
+      let debounceTimer = null;
+
+      // Repères de secours si l'API est injoignable (ouverture en local sans serveur)
+      const FALLBACK_M2 = { bordeaux:4300, merignac:3520, pessac:3520, talence:3910, begles:3390, "la rochelle":4750, poitiers:2150, niort:2050, limoges:1650, angouleme:1750, bayonne:4100, biarritz:7150, pau:2050, agen:1750, perigueux:1850 };
+
+      function euros(v){ return new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(v); }
+      function num(v,s){ return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(v)+(s||""); }
+      function intl(v){ return new Intl.NumberFormat("fr-FR").format(v); }
+      function cleanText(v){ return String(v||"").replace(/[<>]/g,"").trim(); }
+      function csvCell(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
+      function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+      function normalize(v){ return String(v||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+
+      function setStatus(text, mode){
+        $("#statusText").textContent = text;
+        const dot = $("#statusDot");
+        dot.className = "status-dot" + (mode==="live"?" live":mode==="fallback"||mode==="error"?" off":"");
+      }
+
+      function getCriteria(){
+        return {
+          sector: $("#sector").value.trim().toLowerCase(),
+          propType: $("#propType").value,
+          budget: Number($("#budget").value||0),
+          yieldTarget: Number($("#yieldTarget").value||0),
+          strategy: $("#strategy").value,
+          risk: Number($("#risk").value||3),
+          search: $("#searchText").value.trim().toLowerCase(),
+          maxVacancy: Number($("#maxVacancy").value||100),
+          minScore: Number($("#minScore").value||0)
+        };
+      }
+
+      // ---- Appel des fonctions serverless Vercel (avec fallback local) ----
+      async function fetchMarket(sector){
+        const key = normalize(sector);
+        if (!key) return null;
+        if (marketCache[key]) return marketCache[key];
+        let diag = "";
+        try {
+          // 1) géocoder la commune -> code INSEE
+          diag = "appel /api/geocode";
+          const gr = await fetch("/api/geocode?q=" + encodeURIComponent(sector));
+          if (!gr.ok) throw new Error("geocode HTTP " + gr.status + " (" + (gr.status===404?"fonction /api non trouvée — vérifier que le dossier api est à la racine du projet":"voir Logs Vercel") + ")");
+          const geo = await gr.json();
+          if (!geo.citycode) throw new Error("commune non géocodée : " + (geo.error || "réponse inattendue"));
+          // 2) interroger DVF pour ce code INSEE
+          diag = "appel /api/dvf";
+          const dr = await fetch("/api/dvf?citycode=" + encodeURIComponent(geo.citycode) + "&years=3");
+          if (!dr.ok) throw new Error("dvf HTTP " + dr.status);
+          const dvf = await dr.json();
+          if (dvf.error) throw new Error("dvf : " + dvf.error);
+          const result = { status:"live", label: geo.city || sector, citycode: geo.citycode, lat: geo.lat, lon: geo.lon, ...dvf };
+          marketCache[key] = result;
+          apiMode = "live";
+          lastError = "";
+          return result;
+        } catch (e) {
+          // Fallback : pas de serveur (fichier ouvert en local) ou API indisponible
+          const fb = FALLBACK_M2[key] || null;
+          lastError = "Échec " + diag + " : " + (e && e.message ? e.message : String(e));
+          const result = { status:"fallback", label: sector, repereM2: fb, totalVentes: null, appartement:{prixMedianM2:fb}, maison:{prixMedianM2:fb}, fiabilite:"indisponible", source:"Repère local (API non jointe)", errorDetail: lastError };
+          marketCache[key] = result;
+          apiMode = "fallback";
+          return result;
+        }
+      }
+
+      function marketM2For(sector){
+        const key = normalize(sector);
+        const m = marketCache[key];
+        return m && m.repereM2 ? m.repereM2 : (FALLBACK_M2[key] || null);
+      }
+
+      function marketGap(item){
+        const mkt = marketM2For(item.sector);
+        if (!mkt || !item.surface) return null;
+        const ppm2 = item.price / item.surface;
+        return { ppm2, mkt, pct: Math.round(((mkt - ppm2) / mkt) * 1000) / 10 };
+      }
+
+      function netNetYield(item){
+        if (!item.yield) return 0;
+        const gross = item.price * (item.yield/100);
+        const occ = 1 - clamp(item.vacancy,0,100)/100;
+        const charges = gross * 0.18;
+        const tmi = 0.30, ps = 0.172;
+        const taxable = Math.max(0, gross*occ - charges);
+        const net = gross*occ - charges - taxable*(tmi+ps);
+        return Math.round((net/item.price)*1000)/10;
+      }
+
+      function scoreAsset(item, c){
+        const budgetScore = item.price <= c.budget ? 16 : clamp(16 - ((item.price-c.budget)/c.budget)*26, 0, 16);
+        const sectorScore = !c.sector || item.sector.toLowerCase().includes(c.sector) ? 12 : 4;
+        const typeScore = c.propType === "all" || item.type === c.propType ? 9 : 4;
+        const yieldScore = c.yieldTarget <= 0 ? 7 : clamp((item.yield/c.yieldTarget)*13, 0, 13);
+        const strategyScore = item.strategy === c.strategy ? 10 : (c.strategy==="Patrimonial" && item.risk<=2 ? 8 : 4);
+        const riskScore = clamp(10 - Math.abs(item.risk-c.risk)*2.5, 0, 10);
+        const vacancyScore = clamp(9 - item.vacancy/6, 0, 9);
+        const growthScore = item.growth*0.8;
+        const liquidityScore = item.liquidity*0.8;
+        const worksScore = clamp(6 - item.works/8, 0, 6);
+        const gap = marketGap(item);
+        const marketScore = gap ? clamp(8 + gap.pct*0.4, 0, 16) : 8;
+        const raw = budgetScore+sectorScore+typeScore+yieldScore+strategyScore+riskScore+vacancyScore+growthScore+liquidityScore+worksScore+marketScore;
+        const score = Math.round(clamp(raw,0,100));
+        const reasons = [];
+        if (budgetScore>=13) reasons.push("Budget compatible");
+        if (sectorScore>=10) reasons.push("Secteur cible");
+        if (yieldScore>=11) reasons.push("Rendement fort");
+        if (gap && gap.pct>=6) reasons.push("Décote DVF "+num(gap.pct,"%"));
+        if (gap && gap.pct<=-8) reasons.push({t:"Surcote DVF "+num(Math.abs(gap.pct),"%"),warn:true});
+        if (item.vacancy<=8) reasons.push("Vacance faible");
+        if (item.growth>=8) reasons.push("Création de valeur");
+        if (item.liquidity>=8) reasons.push("Liquidité");
+        if (item.works>=25) reasons.push({t:"Travaux à challenger",warn:true});
+        return { item, score, reasons, gap, netNet: netNetYield(item),
+          breakdown:{ Budget:Math.round(budgetScore), Secteur:Math.round(sectorScore), Type:Math.round(typeScore), Rendement:Math.round(yieldScore), Strategie:Math.round(strategyScore), Risque:Math.round(riskScore), Vacance:Math.round(vacancyScore), Valorisation:Math.round(growthScore), Liquidite:Math.round(liquidityScore), "Ecart DVF":Math.round(marketScore) } };
+      }
+
+      function getRanked(){
+        const c = getCriteria();
+        return assets.map((i)=>scoreAsset(i,c))
+          .filter((e)=>c.propType==="all"||e.item.type===c.propType)
+          .filter((e)=>!c.sector||e.item.sector.toLowerCase().includes(c.sector))
+          .filter((e)=>!c.budget||e.item.price<=c.budget)
+          .filter((e)=>e.item.vacancy<=c.maxVacancy)
+          .filter((e)=>e.score>=c.minScore)
+          .filter((e)=>{ if(!c.search) return true; return [e.item.name,e.item.sector,e.item.type,e.item.notes,e.item.strategy].join(" ").toLowerCase().includes(c.search); })
+          .sort((a,b)=>b.score-a.score);
+      }
+
+      function renderKpis(ranked){
+        const best = ranked[0];
+        const avgYield = ranked.length?ranked.reduce((s,x)=>s+x.item.yield,0)/ranked.length:0;
+        const avgScore = ranked.length?ranked.reduce((s,x)=>s+x.score,0)/ranked.length:0;
+        $("#kpis").innerHTML = [["Biens",ranked.length,""],["Score moyen",Math.round(avgScore),"/100"],["Rendement moyen",num(avgYield,"%"),""],["Top type",best?best.item.type:"-",""]]
+          .map((k)=>'<div class="panel kpi"><span>'+k[0]+'</span><strong>'+k[1]+k[2]+'</strong></div>').join("");
+        $("#resultCaption").textContent = best ? "Top : "+best.item.name+" (budget max "+euros(Number($("#budget").value||0))+")." : "Aucun bien ne correspond aux critères.";
+      }
+
+      function reasonChips(reasons){
+        return reasons.slice(0,4).map((r)=>{ const w=typeof r==="object"&&r.warn; const t=typeof r==="object"?r.t:r; return '<span class="reason'+(w?' warn':'')+'">'+t+'</span>'; }).join("");
+      }
+
+      function renderCards(ranked){
+        $("#countLabel").textContent = ranked.length+" résultat(s)";
+        if (!ranked.length){ $("#cards").innerHTML='<div class="panel empty">Aucun bien ne colle aux filtres.</div>'; return; }
+        $("#cards").innerHTML = ranked.map((e,i)=>{
+          const it=e.item; const g=e.gap?(e.gap.pct>=0?"décote ":"surcote ")+num(Math.abs(e.gap.pct),"%"):"n/d";
+          return '<article class="card"><div class="score-row"><span class="asset-tag">'+it.type+'</span><div class="score" style="--score:'+e.score+'"><span>'+e.score+'</span></div></div>'+
+            '<h4>'+(i+1)+". "+it.name+'</h4><span class="address">'+it.sector+' - '+num(it.surface,' m²')+' - '+g+' vs DVF</span>'+
+            '<div class="metric-grid"><div class="metric"><span>Prix</span><strong>'+euros(it.price)+'</strong></div>'+
+            '<div class="metric"><span>Rdt brut / net-net</span><strong>'+num(it.yield,"%")+' / '+num(e.netNet,"%")+'</strong></div>'+
+            '<div class="metric"><span>Vacance</span><strong>'+num(it.vacancy,"%")+'</strong></div>'+
+            '<div class="metric"><span>Risque</span><strong>'+it.risk+'/5</strong></div></div>'+
+            '<div class="reasons">'+reasonChips(e.reasons)+'</div><div class="bar" style="--value:'+e.score+'"><span></span></div>'+
+            '<div class="card-actions"><button type="button" class="primary" data-detail="'+it.id+'">Détail</button><button type="button" data-tax="'+it.id+'">Fiscalité</button></div></article>';
+        }).join("");
+      }
+
+      function renderTable(ranked){
+        $("#compareRows").innerHTML = ranked.map((e,i)=>{
+          const it=e.item; const g=e.gap?'<span class="pill '+(e.gap.pct>=0?'up':'down')+'">'+(e.gap.pct>=0?'-':'+')+num(Math.abs(e.gap.pct),"%")+'</span>':'<span class="small">n/d</span>';
+          return '<tr><td><span class="rank">'+(i+1)+'</span></td><td><strong>'+it.name+'</strong><br><span class="address">'+it.sector+'</span></td>'+
+            '<td>'+it.type+'</td><td>'+euros(it.price)+'<br><span class="address">'+Math.round(it.price/Math.max(1,it.surface))+' €/m²</span></td>'+
+            '<td>'+g+'</td><td>'+num(it.yield,"%")+'</td><td>'+num(e.netNet,"%")+'</td><td>'+it.risk+'/5</td>'+
+            '<td><strong>'+e.score+'/100</strong><div class="bar" style="--value:'+e.score+'"><span></span></div></td></tr>';
+        }).join("") || '<tr><td colspan="9">Aucun bien.</td></tr>';
+      }
+
+      function renderMap(ranked){
+        const wc = ranked.filter((e)=>Number.isFinite(e.item.lat)&&Number.isFinite(e.item.lon));
+        if (!wc.length){ $("#mapCanvas").innerHTML='<div class="empty">Aucun bien géolocalisé.</div>'; $("#mapStats").innerHTML=""; return; }
+        const lats=wc.map(e=>e.item.lat),lons=wc.map(e=>e.item.lon);
+        const mnLa=Math.min(...lats),mxLa=Math.max(...lats),mnLo=Math.min(...lons),mxLo=Math.max(...lons);
+        const sLa=Math.max(0.01,mxLa-mnLa),sLo=Math.max(0.01,mxLo-mnLo);
+        $("#mapCanvas").innerHTML = wc.map((e)=>{ const it=e.item; const x=8+((it.lon-mnLo)/sLo)*84,y=92-((it.lat-mnLa)/sLa)*84;
+          return '<button class="map-point '+(e.score<65?'low':'')+'" type="button" data-detail="'+it.id+'" style="--x:'+x.toFixed(2)+';--y:'+y.toFixed(2)+';--score:'+e.score+'">'+e.score+'<small>'+it.sector+' - '+it.type+'</small></button>'; }).join("");
+        const best=ranked[0]; const avgP=ranked.reduce((s,e)=>s+e.item.price,0)/ranked.length; const avgY=ranked.reduce((s,e)=>s+e.item.yield,0)/ranked.length;
+        $("#mapStats").innerHTML=[["Biens affichés",wc.length],["Top secteur",best?best.item.sector:"-"],["Budget moyen",euros(avgP)],["Rendement moyen",num(avgY,"%")],["Lecture","Carte relative"]].map((r)=>'<div class="map-stat"><span>'+r[0]+'</span><strong>'+r[1]+'</strong></div>').join("");
+      }
+
+      function renderFoncier(){
+        const c = getCriteria();
+        const m = marketCache[normalize(c.sector)];
+        const badge = $("#dvfBadge");
+        if (!m){ $("#foncierCaption").textContent="Secteur non interrogé."; $("#marketCards").innerHTML=""; $("#dvfDetail").innerHTML=""; badge.textContent="—"; badge.className="badge"; return; }
+        if (m.status==="live"){
+          badge.textContent="DVF live - fiabilité "+m.fiabilite; badge.className="badge live";
+          $("#foncierCaption").textContent = "Secteur : "+m.label+" - "+intl(m.totalVentes)+" ventes résidentielles sur 3 ans.";
+          $("#marketCards").innerHTML = [
+            {l:"Repère prix médian", v:m.repereM2?num(m.repereM2," €/m²"):"n/d", e:"appart.+maison"},
+            {l:"Appartement médian", v:m.appartement.prixMedianM2?num(m.appartement.prixMedianM2," €/m²"):"n/d", e:intl(m.appartement.ventes||0)+" ventes"},
+            {l:"Maison médiane", v:m.maison.prixMedianM2?num(m.maison.prixMedianM2," €/m²"):"n/d", e:intl(m.maison.ventes||0)+" ventes"},
+            {l:"Fourchette appart. p25-p75", v:(m.appartement.p25M2&&m.appartement.p75M2)?num(m.appartement.p25M2)+"–"+num(m.appartement.p75M2):"n/d", e:"€/m²"},
+            {l:"Dernière vente", v:m.derniereVente||"n/d", e:"date DVF"},
+            {l:"Total ventes", v:intl(m.totalVentes||0), e:"sur 3 ans"}
+          ].map((x)=>'<div class="panel market-card"><span>'+x.l+'</span><strong>'+x.v+'</strong><em>'+x.e+'</em></div>').join("");
+          $("#dvfDetail").innerHTML = ["Appartement","Maison"].map((t)=>{ const b=t==="Appartement"?m.appartement:m.maison;
+            return '<div class="commune-row"><div><strong>'+t+'</strong><span>médian '+(b.prixMedianM2?num(b.prixMedianM2," €/m²"):"n/d")+' - moyen '+(b.prixMoyenM2?num(b.prixMoyenM2," €/m²"):"n/d")+' - surface médiane '+(b.surfaceMedianne?num(b.surfaceMedianne," m²"):"n/d")+'</span></div><span class="pill">'+intl(b.ventes||0)+' ventes</span></div>'; }).join("");
+          $("#dvfSource").textContent = m.source + " - généré le " + new Date(m.generatedAt).toLocaleString("fr-FR");
+        } else {
+          badge.textContent="Repère local (API non jointe)"; badge.className="badge fallback";
+          $("#foncierCaption").textContent = "Secteur : "+m.label+" - données DVF indisponibles (ouvre l'app via Vercel pour le live).";
+          $("#marketCards").innerHTML = '<div class="panel market-card"><span>Repère prix</span><strong>'+(m.repereM2?num(m.repereM2," €/m²"):"n/d")+'</strong><em>estimation locale</em></div>';
+          $("#dvfDetail").innerHTML = '<div class="notice">Les statistiques DVF détaillées nécessitent le déploiement Vercel (fonctions /api). En local, seul un repère approximatif est affiché.</div>';
+        }
+      }
+
+      function renderLivePreview(){
+        const c = getCriteria(); const m = marketCache[normalize(c.sector)];
+        if (!m){ $("#livePreview").innerHTML='<span class="spin"></span> Interrogation DVF...'; return; }
+        if (m.status === "fallback" && m.errorDetail){
+          $("#livePreview").innerHTML = '<strong style="color:var(--danger)">Données DVF non chargées.</strong><br><span style="font-size:0.78rem">'+m.errorDetail+'</span>';
+          return;
+        }
+        const ranked = getRanked().filter((e)=>e.gap);
+        if (!ranked.length){ $("#livePreview").textContent = (m.label||c.sector)+" : repère "+(m.repereM2?num(m.repereM2," €/m²"):"n/d")+". Aucun bien filtré à comparer."; return; }
+        const avg = Math.round(ranked.reduce((s,e)=>s+e.gap.pct,0)/ranked.length*10)/10;
+        $("#livePreview").textContent = (m.label||c.sector)+" : écart moyen au marché "+(avg>=0?"-":"+")+num(Math.abs(avg),"%")+" ("+(avg>=0?"décote, terrain favorable":"surcote à négocier")+"). "+(m.status==="live"?"Source DVF live.":"Repère local.");
+      }
+
+      // ---- Fiscalité 2026 (résidentiel) ----
+      function renderTaxOptions(ranked){
+        const sel = $("#taxAsset").value==="best" ? (ranked[0]&&ranked[0].item) : assets.find((i)=>String(i.id)===$("#taxAsset").value);
+        const profile=$("#taxProfile").value,rental=$("#taxRental").value,works=$("#taxWorks").value,hold=$("#taxHold").value,tmi=Number($("#taxTmi").value);
+        const data = buildTaxCards(sel,profile,rental,works,hold,tmi);
+        $("#taxResults").innerHTML = data.map((card,i)=>'<article class="panel tax-card '+(i===0?'recommended':'')+'"><div class="tax-score">'+card.score+'/100 - '+(i===0?'Prioritaire':'À étudier')+'</div><h3>'+card.title+'</h3><p>'+card.summary+'</p><ul class="tax-list">'+card.points.map(p=>'<li>'+p+'</li>').join("")+'</ul></article>').join("");
+        $("#taxCaption").textContent = sel ? "Pistes pour : "+sel.name+" (TMI "+tmi+"%)" : "Sélectionne un bien.";
+      }
+      function buildTaxCards(asset,profile,rental,works,hold,tmi){
+        const heavy = works==="lourds"||(asset&&asset.works>=25); const longH=hold==="long",shortH=hold==="court";
+        const cards=[
+          {title:"Régime réel foncier",base:62,summary:"Pertinent en location nue quand charges, intérêts et travaux pèsent sur le résultat foncier. TMI élevée = levier fiscal plus fort.",points:["Déduction charges + intérêts d'emprunt","Déficit foncier imputable jusqu'à 10 700 €/an sur le revenu global","D'autant plus utile à TMI 41-45%"]},
+          {title:"SCI à l'IR",base:56,summary:"Détenir à plusieurs, organiser la transmission et garder la fiscalité des associés (revenus fonciers).",points:["Cadre familial / patrimonial, démembrement possible","Plus-value des particuliers (abattements par durée)","Transmission de parts facilitée"]},
+          {title:"SCI à l'IS",base:50,summary:"Capitaliser, amortir l'immeuble, lisser la trésorerie sur le long terme. Attention plus-value pro à la sortie.",points:["Amortissement comptable de l'immeuble","IS 15% jusqu'à 42 500 € puis 25%","Amortissements repris dans la plus-value de cession"]},
+          {title:"Location meublée (LMNP/LMP)",base:52,summary:"Amortissement du bien et du mobilier au réel. Depuis 2025, les amortissements déduits sont réintégrés dans la plus-value de revente.",points:["Recettes en BIC, micro-BIC (abattement réduit en 2025) ou réel","Amortissements désormais repris dans la plus-value (loi 02/2025)","Adapté au meublé / colocation, gestion plus active"]},
+          {title:"Arbitrage plus-value & sortie",base:46,summary:"La durée de détention change fortement le net : exonération IR à 22 ans, prélèvements sociaux à 30 ans en direct.",points:["Anticiper l'horizon de sortie dès l'achat","Comparer direct, SCI IR et SCI IS sur le net final","Intégrer frais, travaux et fiscalité de cession"]}
+        ];
+        return cards.map((c)=>{ let s=c.base;
+          if(c.title.includes("réel foncier")){ if(heavy)s+=16; if(rental==="nue")s+=8; if(tmi>=41)s+=8; if(tmi<=11)s-=10; }
+          if(c.title.includes("SCI à l'IR")){ if(profile==="famille")s+=16; if(longH)s+=8; }
+          if(c.title.includes("SCI à l'IS")){ if(profile==="societe")s+=16; if(longH)s+=8; if(shortH)s-=14; }
+          if(c.title.includes("meublée")){ if(rental==="meublee")s+=22; if(rental==="nue")s-=20; if(shortH)s-=6; }
+          if(c.title.includes("plus-value")){ if(longH)s+=18; if(shortH)s+=6; }
+          return {...c,score:clamp(Math.round(s),25,98)};
+        }).sort((a,b)=>b.score-a.score);
+      }
+      function updateTaxSelect(){
+        const cur=$("#taxAsset").value;
+        $("#taxAsset").innerHTML='<option value="best">Meilleur score</option>'+assets.map(i=>'<option value="'+i.id+'">'+i.name+'</option>').join("");
+        $("#taxAsset").value = Array.from($("#taxAsset").options).some(o=>o.value===cur)?cur:"best";
+      }
+
+      function openDetail(id){
+        const ranked=getRanked(); const e=ranked.find(x=>x.item.id===id)||scoreAsset(assets.find(i=>i.id===id),getCriteria()); const it=e.item;
+        $("#drawerTitle").textContent=it.name; $("#drawerSubtitle").textContent=it.sector+" - "+it.type+" - score "+e.score+"/100";
+        const gapBlock = e.gap ? '<div class="metric-grid" style="margin-bottom:12px"><div class="metric"><span>Prix/m² bien</span><strong>'+num(Math.round(e.gap.ppm2)," €")+'</strong></div><div class="metric"><span>Repère DVF</span><strong>'+num(e.gap.mkt," €")+'</strong></div><div class="metric"><span>Écart</span><strong>'+(e.gap.pct>=0?'décote ':'surcote ')+num(Math.abs(e.gap.pct),"%")+'</strong></div><div class="metric"><span>Rdt net-net</span><strong>'+num(e.netNet,"%")+'</strong></div></div>' : '';
+        $("#drawerBody").innerHTML='<div class="scenario-card panel"><strong>Pourquoi il ressort</strong><p>'+it.notes+'</p></div><div style="height:12px"></div>'+gapBlock+
+          Object.entries(e.breakdown).map(([k,v])=>'<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:5px"><strong>'+k+'</strong><span>'+v+'</span></div><div class="bar" style="--value:'+(v*6)+'"><span></span></div></div>').join("")+
+          '<div class="notice">Action : vérifier loyer de marché, état, copropriété, DPE, travaux, vacance et scénario fiscal avant offre. Repères DVF à confronter aux comparables précis.</div>';
+        $("#drawer").classList.add("open");
+      }
+
+      function renderAll(){
+        const ranked=getRanked();
+        renderKpis(ranked); renderCards(ranked); renderTable(ranked); renderMap(ranked);
+        renderFoncier(); renderLivePreview(); updateTaxSelect(); renderTaxOptions(ranked);
+      }
+
+      // recharge les données marché du secteur puis re-render
+      async function refreshMarket(){
+        const c = getCriteria();
+        if (!c.sector){ renderAll(); return; }
+        $("#livePreview").innerHTML='<span class="spin"></span> Interrogation DVF...';
+        await fetchMarket($("#sector").value.trim());
+        setStatus(apiMode==="live"?"DVF live connecté":"Mode local (repères estimés)", apiMode);
+        renderAll();
+      }
+      function scheduleRefresh(){ clearTimeout(debounceTimer); debounceTimer=setTimeout(refreshMarket,500); }
+
+      function activateTab(name){
+        const tab=document.querySelector('[data-tab="'+name+'"]'),view=document.querySelector('[data-view="'+name+'"]');
+        if(!tab||!view) return;
+        document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
+        document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v===view));
+      }
+
+      function exportCsv(){
+        const ranked=getRanked(); if(!ranked.length){ setStatus("Aucun bien à exporter",apiMode); return; }
+        const headers=["Rang","Bien","Commune","Type","Prix","Surface","Prix/m2","Repere DVF/m2","Ecart %","Rdt brut","Net-net","Vacance","Risque","Score","Notes"];
+        const rows=ranked.map((e,i)=>{const it=e.item;return [i+1,it.name,it.sector,it.type,it.price,it.surface,Math.round(it.price/Math.max(1,it.surface)),e.gap?e.gap.mkt:"",e.gap?e.gap.pct:"",it.yield,e.netNet,it.vacancy,it.risk,e.score,it.notes];});
+        const csv=[headers,...rows].map(r=>r.map(csvCell).join(";")).join(String.fromCharCode(10));
+        const blob=new Blob([String.fromCharCode(65279)+csv],{type:"text/csv;charset=utf-8"});
+        const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="immoscope-"+new Date().toISOString().slice(0,10)+".csv"; a.click(); URL.revokeObjectURL(url);
+        setStatus(ranked.length+" bien(s) exporté(s)",apiMode);
+      }
+
+      // ---- Events ----
+      window.addEventListener("error",(e)=>setStatus("Erreur : "+e.message,"error"));
+      document.addEventListener("input",(e)=>{ if(!(e.target instanceof Element))return;
+        if(e.target.id==="sector"){ scheduleRefresh(); return; }
+        if(e.target.closest("#clientForm")||["searchText","maxVacancy","minScore","taxAsset","taxProfile","taxRental","taxWorks","taxHold","taxTmi"].includes(e.target.id)){ renderAll(); }
+      });
+      document.addEventListener("change",(e)=>{ if(!(e.target instanceof Element))return;
+        if(e.target.closest("#clientForm")||e.target.closest(".tax-layout")||["maxVacancy","minScore"].includes(e.target.id)){ renderAll(); }
+      });
+      document.addEventListener("click",(e)=>{ if(!(e.target instanceof Element))return;
+        const tab=e.target.closest("[data-tab]"),sc=e.target.closest("[data-scroll]"),det=e.target.closest("[data-detail]"),tax=e.target.closest("[data-tax]");
+        if(tab){ e.preventDefault(); activateTab(tab.dataset.tab); }
+        if(sc){ const t=document.querySelector(sc.dataset.scroll); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}); }
+        if(det) openDetail(Number(det.dataset.detail));
+        if(e.target.closest("#resetFilters")){ $("#sector").value="Bordeaux"; $("#propType").value="all"; $("#budget").value="500000"; $("#yieldTarget").value="5.5"; $("#searchText").value=""; $("#maxVacancy").value="100"; $("#minScore").value="0"; refreshMarket(); }
+        if(e.target.closest("#exportCsv")) exportCsv();
+        if(e.target.closest("#focusTopAsset")){ const b=getRanked()[0]; if(b)openDetail(b.item.id); }
+        if(tax){ $("#taxAsset").value=tax.dataset.tax; activateTab("fiscalite"); renderAll(); $("#app").scrollIntoView({behavior:"smooth",block:"start"}); }
+      });
+      $("#closeDrawer").addEventListener("click",()=>$("#drawer").classList.remove("open"));
+      $("#assetForm").addEventListener("submit",(e)=>{ e.preventDefault();
+        assets.push({ id:Date.now(), name:cleanText($("#newName").value), sector:cleanText($("#newSector").value), type:$("#newClass").value, price:Number($("#newPrice").value||0), surface:Number($("#newSurface").value||1), yield:Number($("#newYield").value||0), vacancy:Number($("#newVacancy").value||0), growth:6, liquidity:6, risk:Number($("#newRisk").value||3), works:10, lat:44.84, lon:-0.58, strategy:$("#strategy").value, notes:cleanText($("#newNotes").value)||"Bien ajouté, due diligence à compléter." });
+        e.target.reset(); activateTab("analyse"); refreshMarket();
+      });
+      $("#copySummary").addEventListener("click",async()=>{
+        const r=getRanked().slice(0,3);
+        const sum=r.map((e,i)=>(i+1)+". "+e.item.name+" - score "+e.score+"/100 - "+euros(e.item.price)+" - rdt "+num(e.item.yield,"%")+(e.gap?(" - "+(e.gap.pct>=0?"décote ":"surcote ")+num(Math.abs(e.gap.pct),"%")):"")).join("\n");
+        try{ await navigator.clipboard.writeText(sum); setStatus("Synthèse copiée",apiMode); }catch{ alert(sum); }
+      });
+
+      // ---- Init ----
+      setStatus("Interrogation DVF...","init");
+      refreshMarket();
+      activateTab("analyse");
+    </script>
+  </body>
+</html>

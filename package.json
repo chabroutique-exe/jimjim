@@ -1,0 +1,10 @@
+{
+  "name": "immoscope",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Radar d'opportunites residentielles Nouvelle-Aquitaine - donnees DVF en direct",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}
